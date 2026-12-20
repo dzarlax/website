@@ -1,89 +1,101 @@
 {{ define "main" }}
-<article class="article reveal">
-
-  <header class="hero hero--editorial">
-    <h1 class="hero__title">{{ .Title }}</h1>
-    {{- with .Description }}<p class="hero__lede">{{ . }}</p>{{ end }}
-    <p class="hero__meta">
-      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
-      {{- with .ReadingTime }} · <span>{{ . }} {{ i18n "min_read" }}</span>{{ end }}
-    </p>
-  </header>
-
-  {{/* Series context — populated when this article is part of a series of 2+ parts. */}}
-  {{- $seriesTerm := false -}}
-  {{- with .GetTerms "series" }}{{ $seriesTerm = index . 0 }}{{ end -}}
-  {{- $seriesCtx := false -}}
-  {{- with $seriesTerm }}
-    {{- $ordered := sort (sort .Pages "Date" "asc") "Params.series_part" "asc" -}}
-    {{- $total := len $ordered -}}
-    {{- if gt $total 1 }}
-      {{- $idx := 0 -}}
-      {{- range $i, $p := $ordered }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $idx = add $i 1 }}{{ end }}{{ end -}}
-      {{- $prev := false -}}
-      {{- $next := false -}}
-      {{- if gt $idx 1 }}{{ $prev = index $ordered (sub $idx 2) }}{{ end -}}
-      {{- if lt $idx $total }}{{ $next = index $ordered $idx }}{{ end -}}
-      {{- $seriesCtx = dict
-            "current" $
-            "term"    .
-            "ordered" $ordered
-            "idx"     $idx
-            "total"   $total
-            "prev"    $prev
-            "next"    $next -}}
-      {{ partial "series-callout.html" $seriesCtx }}
+{{- $archive := site.GetPage "/articles" -}}
+{{- $data := partial "writing/presentation.html" . -}}
+{{/* Series context — populated when this article is part of a series of 2+ parts. */}}
+{{- $seriesTerm := false -}}
+{{- with .GetTerms "series" }}{{ $seriesTerm = index . 0 }}{{ end -}}
+{{- $seriesCtx := false -}}
+{{- with $seriesTerm }}
+  {{- $ordered := sort (sort .Pages "Date" "asc") "Params.series_part" "asc" -}}
+  {{- $total := len $ordered -}}
+  {{- if gt $total 1 }}
+    {{- $idx := 0 -}}
+    {{- range $i, $p := $ordered }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $idx = add $i 1 }}{{ end }}{{ end -}}
+    {{- $prev := false -}}
+    {{- $next := false -}}
+    {{- if gt $idx 1 }}{{ $prev = index $ordered (sub $idx 2) }}{{ end -}}
+    {{- if lt $idx $total }}{{ $next = index $ordered $idx }}{{ end -}}
+    {{- $seriesCtx = dict
+          "current" $
+          "term"    .
+          "ordered" $ordered
+          "idx"     $idx
+          "total"   $total
+          "prev"    $prev
+          "next"    $next -}}
+  {{- end }}
+{{- end }}
+{{- $following := false -}}
+{{- if not $seriesCtx }}
+  {{- $following = .PrevInSection }}
+  {{- with $following }}
+    {{- with .GetTerms "series" }}
+      {{- $following = index (sort (index . 0).Pages "Params.series_part" "asc") 0 }}
     {{- end }}
   {{- end }}
-
-  {{- if .Params.toc }}
-  <aside class="prose-toc" aria-label="Table of contents">
-    <p class="prose-toc__title">{{ i18n "contents" }}</p>
-    {{ .TableOfContents }}
-  </aside>
-  {{- end }}
-
-  <div class="prose">
-    {{ .Content }}
+{{- end }}
+<article>
+  <div class="tools">
+    <a href="{{ $archive.RelPermalink }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ i18n "all_articles" }}</a>
+    <button type="button" id="copy" data-label="{{ i18n "copy_link" }}" data-copied="{{ i18n "copied" }}">
+      <i class="fa-solid fa-link" aria-hidden="true"></i> <span aria-live="polite">{{ i18n "copy_link" }}</span>
+    </button>
   </div>
-
-  {{- with $seriesCtx }}{{ partial "series-nav.html" . }}{{ end }}
-
-  <div class="article__footer">
-    {{ partial "share.html" . }}
-
-    {{- with .Params.tags }}
-    <ul class="tag-list" aria-label="Tags">
-      {{- range . }}
-        {{- $href := printf "/tags/%s/" . -}}
-        {{- $label := . -}}
-        {{- with $.Site.GetPage (printf "/tags/%s" .) -}}
-          {{- $href  = .RelPermalink -}}
-          {{- $label = .Title -}}
-        {{- end -}}
-        <li><a class="tag-chip" href="{{ $href }}">{{ $label }}</a></li>
+  <div class="story-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{ partial "writing/meta.html" (dict "page" .) }}
+      {{ with $seriesCtx }}{{ partial "series-callout.html" . }}{{ end }}
+    </div>
+    {{ with $data.image }}<img class="print" src="{{ . }}" width="268" height="201" alt="">{{ end }}
+  </div>
+  <div class="reader">
+    {{ if and .Params.toc .Fragments.Headings }}
+      <aside>
+        <details id="toc" open>
+          <summary>{{ i18n "on_page" }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+          {{ .TableOfContents }}
+        </details>
+        <script>
+          if (matchMedia('(max-width: 48rem)').matches) document.getElementById('toc').open = false;
+        </script>
+      </aside>
+    {{ end }}
+    <div class="column">
+      <div class="bodycopy">{{ .Content }}</div>
+      <div class="end">
+        <div>
+          {{ range .GetTerms "tags" }}
+            <a href="{{ .RelPermalink }}">{{ partial "writing/topic.html" . }}</a>
+          {{ end }}
+        </div>
+        <a href="#top">{{ i18n "back_top" }} ↑</a>
+      </div>
+      {{ if $seriesCtx }}
+        {{ partial "series-nav.html" $seriesCtx }}
+      {{ else }}
+        {{ with $following }}
+          <div class="next">
+            <small>{{ i18n "next_article" }} →</small>
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          </div>
+        {{ else }}
+          <div class="next">
+            <a href="{{ $archive.RelPermalink }}">← {{ i18n "all_articles" }}</a>
+          </div>
+        {{ end }}
+      {{ end }}
+      {{ partial "share.html" . }}
+      {{- $related := site.RegularPages.Related . -}}
+      {{- with $seriesTerm }}{{ $related = complement .Pages $related }}{{ end -}}
+      {{- with $following }}{{ $related = complement (slice .) $related }}{{ end -}}
+      {{- with first 3 $related }}
+        <section class="related">
+          <h2>{{ i18n "related" }}</h2>
+          {{ range . }}<a class="underline" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+        </section>
       {{- end }}
-    </ul>
-    {{- end }}
-
-    {{- $related := .Site.RegularPages.Related . -}}
-    {{- with $seriesTerm }}{{ $related = complement .Pages $related }}{{ end -}}
-    {{- $related = $related | first 3 -}}
-    {{- with $related }}
-    <section class="article__related">
-      <h2 style="text-align: center;">{{ i18n "related" }}</h2>
-      <div class="container container--xl">
-      <div class="card-grid card-grid--3">
-        {{- range . }}
-        <a class="card card--editorial card--link" href="{{ .RelPermalink }}">
-          <h3 class="card__title">{{ .Title }}</h3>
-          {{- with .Description }}<p class="card__description">{{ . }}</p>{{ end }}
-        </a>
-        {{- end }}
-      </div>
-      </div>
-    </section>
-    {{- end }}
+    </div>
   </div>
 </article>
 {{ end }}

@@ -1,29 +1,8 @@
-{{/*
-  Footer — DS .footer.footer--editorial. Multi-span localization mirrors
-  the lander's intent (lander still uses data-lang via localization-core.js;
-  blog uses pre-paint CSS swap based on <html data-lang>).
-*/}}
-{{- $year := now.Year -}}
-
-<footer class="footer footer--editorial reveal">
-  <div class="footer__content">
-    <div class="footer__main">
-      <p>{{ i18n "footer_copyright" (dict "year" $year) }}</p>
-      <p>{{ i18n "footer_rights" }}</p>
-    </div>
-
-    <div class="footer__social">
-      <h4>{{ i18n "footer_connect" }}</h4>
-      <div class="social-icons">
-        <a href="https://github.com/dzarlax"   target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
-        <a href="https://linkedin.com/in/dzarlax" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-        <a href="mailto:dzarlax@gmail.com"     aria-label="Email"><i class="fas fa-envelope"></i></a>
-        <a href="{{ "/index.xml" | relURL }}"  aria-label="RSS" type="application/rss+xml"><i class="fas fa-rss"></i></a>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer__bottom">
-    <p>{{ i18n "footer_tagline" }}</p>
+<footer>
+  <small>{{ i18n "footer_copyright" (dict "year" now.Year) }}</small>
+  <div class="social">
+    <a class="underline" href="mailto:dzarlax@gmail.com">{{ i18n "mail" }} <i class="fa-solid fa-arrow-right arrow" aria-hidden="true"></i></a>
+    <a class="underline" href="https://linkedin.com/in/dzarlax">LinkedIn <i class="fa-solid fa-arrow-right arrow" aria-hidden="true"></i></a>
+    <a class="underline" href="https://github.com/dzarlax">GitHub <i class="fa-solid fa-arrow-right arrow" aria-hidden="true"></i></a>
   </div>
 </footer>

@@ -1,4 +1,12 @@
-{{- $title       := cond .IsHome .Site.Title (printf "%s — %s" .Title .Site.Title) -}}
+{{- $name := .Title -}}
+{{- if eq .Kind "404" -}}
+  {{- $name = printf "404 — %s" (i18n "notfound") -}}
+{{- else if eq .Kind "taxonomy" -}}
+  {{- $name = i18n (cond (eq .Section "series") "series" "topics") -}}
+{{- else if and (eq .Kind "term") (eq .Section "tags") -}}
+  {{- $name = partial "writing/topic.html" . -}}
+{{- end -}}
+{{- $title := cond .IsHome .Site.Title (printf "%s — %s" $name .Site.Title) -}}
 {{- $description := or .Description .Summary .Site.Params.description -}}
 {{- $dsTag       := .Site.Params.dsTag | default "main" -}}
 {{- $dsCSS       := printf "https://cdn.statically.io/gh/dzarlax/design-system@%s/dist/dzarlax.css" $dsTag -}}
@@ -22,7 +30,7 @@
 {{- if .Params.cover -}}
   {{- $coverURL = .Params.cover | absURL -}}
   {{- with .Resources.GetMatch .Params.cover -}}
-    {{- $coverURL    = .RelPermalink -}}
+    {{- $coverURL    = .Permalink -}}
     {{- $coverWidth  = .Width -}}
     {{- $coverHeight = .Height -}}
   {{- end -}}
@@ -57,7 +65,7 @@
     {{- end -}}
 
     {{/* Pick accent color from the first tag, fall back to brand blue. */}}
-    {{- $colors := site.Data.tag_colors -}}
+    {{- $colors := hugo.Data.tag_colors -}}
     {{- $accent := index $colors "_fallback" -}}
     {{- with .Params.tags -}}
       {{- $first := index . 0 -}}
@@ -105,7 +113,7 @@
 {{- $canonical   := or .Params.canonical .Permalink -}}
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 {{/* theme-color tints the mobile browser chrome (Safari/Chrome iOS) and
      supports the DS light/dark themes. Values come from the design-system
@@ -116,7 +124,12 @@
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
 {{- with .Site.Params.author }}<meta name="author" content="{{ . }}">{{ end }}
-<link rel="canonical" href="{{ $canonical }}">
+{{ if eq .Kind "404" }}<meta name="robots" content="noindex">{{ else }}<link rel="canonical" href="{{ $canonical }}">{{ end }}
+{{- if and .IsTranslated (ne .Kind "404") }}
+  {{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ cond (eq .Language.Lang "rs") "sr" .Language.Lang }}" href="{{ .Permalink }}">
+  {{- end }}
+{{- end }}
 
 {{/* Author verification — rel=me links. Mastodon-style profile linking;
      also surfaces to AI search (Perplexity, Claude) as authoritative author
@@ -131,7 +144,7 @@
 <meta property="og:title"       content="{{ $title }}">
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:url"         content="{{ .Permalink }}">
-<meta property="og:locale"      content="en_US">
+<meta property="og:locale"      content="{{ index (dict "en" "en_US" "ru" "ru_RU" "rs" "sr_RS") site.Language.Lang }}">
 <meta property="og:image"        content="{{ $coverURL }}">
 <meta property="og:image:type"   content="image/png">
 <meta property="og:image:width"  content="{{ $coverWidth }}">
@@ -182,6 +195,7 @@
 
 {{/* Design system — pinned via Site.Params.dsTag (CI replaces with release tag) */}}
 <link rel="stylesheet" href="{{ $dsCSS }}">
+<link rel="stylesheet" href="/web/site-shell.css">
 <script src="{{ $dsJS }}" defer></script>
 
 {{/* Site-specific overlay (bridges, blog-only tweaks). Processed with Hugo Pipes. */}}
@@ -195,15 +209,13 @@
      Theme: writes [dark-mode] or [light-mode] on <html> from localStorage
      (or system pref). Same canonical pattern as the lander, see web/theme.js.
 
-     Language sync: the blog is built as a Hugo multilingual site (EN at root,
-     RU at /ru/, RS at /rs/). Cross-site behaviour:
-       - If the URL is non-default-language-prefixed (/ru/… or /rs/…), the
-         URL is authoritative. We just write localStorage to match so the
-         next lander visit reads the right value.
-       - If the URL is the default (EN, no prefix) but the user previously
-         picked RU/RS on the lander, we redirect to the prefixed equivalent.
-         If that URL has no translation, Hugo's localized 404 page surfaces
-         in the chosen language — acceptable, the user knows their pick. */}}
+     Only redirect to actual Hugo translations. Their slugs may differ. */}}
+{{- $translations := dict -}}
+{{- if and (eq site.Language.Lang "en") (ne .Kind "404") -}}
+  {{- range .Translations -}}
+    {{- $translations = merge $translations (dict .Language.Lang .RelPermalink) -}}
+  {{- end -}}
+{{- end -}}
 <script>
   (function () {
     try {
@@ -212,12 +224,16 @@
         || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.setAttribute(dark ? 'dark-mode' : 'light-mode', '');
 
+      {{ if eq .Kind "404" }}return;{{ end }}
       var current = "{{ site.Language.Lang }}";
-      var path = location.pathname;
-      var prefixed = /^\/(ru|rs)(\/|$)/.test(path);
       var stored = localStorage.getItem('preferredLanguage');
-      if (!prefixed && stored && /^(ru|rs)$/.test(stored)) {
-        location.replace('/' + stored + path + location.search + location.hash);
+      if (current === 'en' && /^(ru|rs)$/.test(stored)) {
+        var translations = {{ $translations }};
+        var target = translations[stored];
+        if (target && target !== location.pathname) {
+          location.replace(target + location.search + location.hash);
+        }
+        // Keep the preference when only the original is available.
         return;
       }
       localStorage.setItem('preferredLanguage', current);
@@ -267,8 +283,8 @@
     "@context" "https://schema.org"
     "@type" "BreadcrumbList"
     "itemListElement" (slice
-      (dict "@type" "ListItem" "position" 1 "name" "Home"     "item" (absURL "/"))
-      (dict "@type" "ListItem" "position" 2 "name" "Articles" "item" (absURL "/articles/"))
+      (dict "@type" "ListItem" "position" 1 "name" (i18n "menu_home") "item" (absURL "/"))
+      (dict "@type" "ListItem" "position" 2 "name" (i18n "all_articles") "item" (site.GetPage "/articles").Permalink)
       (dict "@type" "ListItem" "position" 3 "name" .Title     "item" .Permalink)
     ) -}}
 <script type="application/ld+json">{{ $crumbs | jsonify (dict "indent" "  ") | safeJS }}</script>

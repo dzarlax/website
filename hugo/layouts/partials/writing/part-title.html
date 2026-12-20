@@ -1,0 +1,3 @@
+{{/* Keep the part number in the list column instead of repeating the series prefix. */}}
+{{- $title := replaceRE "(?i)^.*?(?:part |часть |, )[0-9]+(?:\\. deo)?[:. —]+" "" .Title -}}
+{{- return (printf "%s%s" (upper (substr $title 0 1)) (substr $title 1)) -}}

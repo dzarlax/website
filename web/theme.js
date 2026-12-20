@@ -25,10 +25,7 @@
             ROOT.setAttribute('light-mode', '');
             ROOT.removeAttribute('dark-mode');
         }
-        // Legacy class on the toggle button — kept for any older CSS that
-        // still keys off `.theme-toggle.dark`. Harmless if unused.
-        const themeToggle = document.querySelector('.theme-toggle');
-        if (themeToggle) themeToggle.classList.toggle('dark', theme === 'dark');
+        document.querySelector('.theme-toggle')?.setAttribute('aria-pressed', String(theme === 'dark'));
     }
 
     function setTheme(theme, persist) {
@@ -56,10 +53,7 @@
         if (themeToggle) {
             themeToggle.addEventListener('click', function () {
                 const isDark = ROOT.hasAttribute('dark-mode');
-                document.body.classList.add('theme-transition');
                 setTheme(isDark ? 'light' : 'dark', true);
-                setTimeout(() => document.body.classList.remove('theme-transition'), 500);
-                refreshAnimations();
             });
         }
 
@@ -72,23 +66,8 @@
         });
     }
 
-    function refreshAnimations() {
-        document.querySelectorAll('.reveal.active').forEach(el => {
-            el.classList.remove('active');
-            setTimeout(() => el.classList.add('active'), 50);
-        });
-    }
-
     document.addEventListener('DOMContentLoaded', initTheme);
-
-    // Smooth color transition while a theme flip is in flight.
-    const style = document.createElement('style');
-    style.textContent = `
-        .theme-transition,
-        .theme-transition * {
-            transition: background-color 0.5s ease, color 0.5s ease,
-                        border-color 0.5s ease, box-shadow 0.5s ease !important;
-        }
-    `;
-    document.head.appendChild(style);
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) applyTheme(resolveInitial());
+    });
 })();

@@ -1,0 +1,82 @@
+{{/* Article archives and tag pages share one list. Filter before pagination. */}}
+{{- $archive := site.GetPage "/articles" -}}
+{{- $filtered := eq .Kind "term" -}}
+{{- if $filtered }}
+<div class="tools">
+  <a href="{{ (site.GetPage "/tags").RelPermalink }}">← {{ i18n "all_topics" }}</a>
+  <a href="{{ $archive.RelPermalink }}">{{ i18n "all_articles" }} →</a>
+</div>
+{{- end }}
+<div class="archive{{ if $filtered }} directory-head{{ end }}">
+  <div>
+    {{ if $filtered }}
+      <h1>{{ partial "writing/topic.html" . }}</h1>
+      {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    {{ else }}
+      <h1>{{ i18n "writing" }}</h1>
+      <p>{{ i18n "writing_lede" }}</p>
+    {{ end }}
+  </div>
+  <div class="filters">
+    <label>
+      <select id="filter" aria-label="{{ i18n "all_topics" }}">
+        <option value="{{ $archive.RelPermalink }}">{{ i18n "all_topics" }}</option>
+        {{- range site.Taxonomies.tags.Alphabetical }}
+          {{- if .Count }}
+            <option value="{{ .Page.RelPermalink }}"{{ if eq $.RelPermalink .Page.RelPermalink }} selected{{ end }}>{{ partial "writing/topic.html" .Page }}</option>
+          {{- end }}
+        {{- end }}
+      </select>
+      <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+    </label>
+    {{ with .OutputFormats.Get "rss" }}<a class="underline" href="{{ .RelPermalink }}"><i class="fa-solid fa-rss" aria-hidden="true"></i> RSS</a>{{ end }}
+  </div>
+</div>
+
+{{- $pages := where .RegularPagesRecursive "Type" "articles" -}}
+{{- if $filtered }}{{ $pages = where .Pages "Type" "articles" }}{{ end -}}
+{{- $rows := slice -}}
+{{- $seen := collections.NewScratch -}}
+{{- range $pages.ByDate.Reverse -}}
+  {{- with .GetTerms "series" -}}
+    {{- $term := index . 0 -}}
+    {{- if $seen.Get $term.RelPermalink }}{{ continue }}{{ end -}}
+    {{- $seen.Set $term.RelPermalink true -}}
+  {{- end -}}
+  {{- $rows = $rows | append . -}}
+{{- end -}}
+{{- if $rows }}
+  {{- $pager := .Paginate $rows -}}
+  {{- range $pager.Pages }}
+    {{- $term := false -}}
+    {{- with .GetTerms "series" }}
+      {{- if gt (len (index . 0).Pages) 1 }}{{ $term = index . 0 }}{{ end -}}
+    {{- end }}
+    <div class="entry">
+      {{- if $term }}
+        {{- $ordered := sort $term.Pages "Params.series_part" "asc" }}
+        <details>
+          <summary class="row">{{ partial "writing/entry.html" (dict "page" . "term" $term "count" (len $ordered)) }}</summary>
+          {{ partial "writing/chapters.html" (dict "ordered" $ordered "term" $term "current" "") }}
+        </details>
+      {{- else }}
+        <a class="row" href="{{ .RelPermalink }}">{{ partial "writing/entry.html" (dict "page" .) }}</a>
+      {{- end }}
+    </div>
+  {{- end }}
+  {{- if gt $pager.TotalPages 1 }}
+    <nav class="pagination">
+      {{ if $pager.HasPrev }}<a rel="prev" href="{{ $pager.Prev.URL }}">{{ i18n "pagination_newer" }}</a>{{ end }}
+      <span>{{ i18n "pagination_page" (dict "page" $pager.PageNumber "total" $pager.TotalPages) }}</span>
+      {{ if $pager.HasNext }}<a rel="next" href="{{ $pager.Next.URL }}">{{ i18n "pagination_older" }}</a>{{ end }}
+    </nav>
+  {{- end }}
+{{- else }}
+  <p>{{ i18n "empty_articles" }}</p>
+{{- end }}
+{{- if not $filtered }}
+<nav class="archive-links">
+  <a class="underline" href="{{ (site.GetPage "/tags").RelPermalink }}">{{ i18n "all_topics" }}</a>
+  <a class="underline" href="{{ (site.GetPage "/series").RelPermalink }}">{{ i18n "series" }}</a>
+</nav>
+{{- end }}

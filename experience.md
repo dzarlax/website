@@ -1,19 +1,24 @@
 # Professional Experience - Alexey Panfilov
 
-## Senior Product Manager
-**Constructor.tech** | Belgrade | October 2024 - Present
+## Staff Product Manager
+**Fivetran** | Belgrade | 2026 - Present
 
-Currently building Insight — a multi-tenant analytics platform for engineering organizations that ingests data across the enterprise stack (dev tools, AI tooling, sales/CRM, collaboration, HR) and surfaces adoption, usage, cost, and productivity metrics per team and person. Medallion architecture (Bronze/Silver/Gold) with unified schemas across heterogeneous sources, tenant-aware on the foundation level, scorecards and configurable dashboards on top. Earlier portfolio included Research (VS Code-based computational platform with Kubernetes hosting), Model Engine (corporate AI layer), and University Chatbots. Internal AI Advocate, training product managers on AI agent development.
+I work on Fivetran’s monetization platform.
+
+## Senior Product Manager
+**Constructor.tech** | Belgrade | 2024 - 2026
+
+Took Research Assistant from interviews with scientists to a pilot that adapts code from published papers to researchers’ datasets. Led Insight, an analytics platform for engineering teams to track AI adoption, costs and productivity. Earlier work included Research, Model Engine and university chatbots.
 
 ## Technical Project Manager
-**Yandex Cloud** | Moscow-Belgrade | July 2022 - October 2024
+**Yandex Cloud** | Moscow-Belgrade | August 2022 - October 2024
 
 Technical PM for DataLens — Yandex Cloud's open-source BI platform with deep ClickHouse integration, public API, and embedded dashboards. Scaled to 20,000+ users in the largest deployment. Drove the open-source release and on-prem distribution; shaped product API surface for external integrators; partnered with engineering on data modeling, query optimization, and tenant isolation.
 
 ## Product Manager
 **Yandex.Market** | Moscow | March 2021 - August 2022
 
-Led the courier platform: roadmap, automated assignment system with algorithmic routing, 10-person cross-functional team. Spent 7 days working as a courier on the platform to capture ground-truth on driver workflow, app friction, and dispatch edge cases. Built analytics infrastructure for data-driven operational decisions.
+Led a cross-functional team of 10 responsible for the courier platform. We automated order assignment and built live dashboards to track deliveries. I field-tested the app to identify problems with dispatch and delivery workflows.
 
 ## Product Owner
 **Russian Post** | Moscow | June 2020 - March 2021

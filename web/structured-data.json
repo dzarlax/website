@@ -4,13 +4,17 @@
     "name": "Alexey Panfilov",
     "additionalName": "Dzarlax",
     "url": "https://dzarlax.dev",
-    "image": "https://dzarlax.dev/assets/images/avatar-circle.webp",
-    "jobTitle": "Senior Product Manager",
+    "image": "https://dzarlax.dev/assets/images/avatar-512x512.webp",
+    "jobTitle": "Staff Product Manager",
     "worksFor": {
         "@type": "Organization",
-        "name": "Constructor.tech"
+        "name": "Fivetran"
     },
     "alumniOf": [
+        {
+            "@type": "Organization",
+            "name": "Constructor.tech"
+        },
         {
             "@type": "Organization",
             "name": "Yandex Cloud"
@@ -172,4 +176,3 @@
         "@id": "https://dzarlax.dev"
     }
 }
-

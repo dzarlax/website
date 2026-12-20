@@ -1,0 +1,9 @@
+<div class="chapters">
+  {{- range $i, $part := .ordered }}
+    {{- $title := partial "writing/part-title.html" . }}
+    <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.current }} aria-current="page"{{ end }}>
+      <small>{{ printf "%02d" (add $i 1) }}</small>{{ $title }}
+    </a>
+  {{- end }}
+  <a href="{{ .term.RelPermalink }}">{{ i18n "series_index_link" }}</a>
+</div>

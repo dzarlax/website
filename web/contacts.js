@@ -2,7 +2,7 @@
 const siteConfig = {
     contact: {
         email: "dzarlax@gmail.com",
-        linkedin: "https://www.linkedin.com/in/alexey-panfilov",
+        linkedin: "https://linkedin.com/in/dzarlax",
         github: "https://github.com/dzarlax",
         location: "Belgrade, Serbia"
     }
@@ -19,35 +19,7 @@ function loadScript(src) {
     });
 }
 
-function sendEmail() {
-    const subject = "Contact from dzarlax.dev";
-    const body = "Hello Alexey,\n\nI found your website and would like to get in touch.\n\nBest regards,";
-    window.location.href = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-function openLinkedIn() {
-    window.open(
-        siteConfig.contact.linkedin,
-        "_blank",
-        "noopener,noreferrer"
-    );
-}
-
-function openGithub() {
-    window.open(
-        siteConfig.contact.github,
-        "_blank",
-        "noopener,noreferrer"
-    );
-}
-
-function openRSS() {
-    window.open("feed.html", "_blank", "noopener");
-}
-
 async function downloadResume() {
-    console.log('Starting PDF generation...');
-
     // Helper function to render HTML formatted text to PDF
     function renderHtmlText(doc, html, x, y, maxWidth, fontSize) {
         if (!html) return y;
@@ -125,17 +97,15 @@ async function downloadResume() {
 
     // Render text segments with formatting and proper wrapping
     function renderTextWithFormatting(doc, segments, startX, startY, maxWidth, fontSize) {
-        let currentX = startX;
         let currentY = startY;
-        const lineHeight = fontSize * 0.5;
 
         // Process segments and build words with formatting
         let words = [];
         segments.forEach(seg => {
             const segWords = seg.text.split(/\s+/);
-            segWords.forEach((word, idx) => {
+            segWords.forEach((word) => {
                 if (word) {
-                    words.push({ text: word, bold: seg.bold, italic: seg.italic, space: idx < segWords.length - 1 });
+                    words.push({ text: word, bold: seg.bold, italic: seg.italic });
                 }
             });
         });
@@ -146,7 +116,7 @@ async function downloadResume() {
 
         words.forEach(word => {
             doc.setFont('helvetica', getFontStyle(word));
-            const wordWidth = doc.getTextWidth(word.text + (word.space ? ' ' : ''));
+            const wordWidth = doc.getTextWidth(word.text + ' ');
 
             if (lineWidth + wordWidth <= maxWidth || lineWords.length === 0) {
                 lineWords.push(word);
@@ -204,7 +174,6 @@ async function downloadResume() {
     if (!window.jspdf) {
         try {
             await loadScript('./web/jspdf.min.js');
-            console.log('jsPDF library loaded');
         } catch (error) {
             console.error('jsPDF library not loaded', error);
             alert('PDF library not loaded. Please refresh the page.');
@@ -214,12 +183,8 @@ async function downloadResume() {
 
     const { jsPDF } = window.jspdf;
 
-    // Get current language
-    const currentLang = localStorage.getItem('preferredLanguage') ?? 'en';
-
-    // Get translations - ALWAYS use English for PDF to avoid encoding issues
-    const translations = window.translations ?? {};
-    const data = translations['en'] ?? {}; // Force English to avoid UTF-8 issues
+    // The built-in PDF fonts only support the English resume.
+    const data = window.translations?.en;
 
     if (!data) {
         console.error('No translation data available');
@@ -227,10 +192,8 @@ async function downloadResume() {
         return;
     }
 
-    console.log('jsPDF library available and translation data loaded');
 
     try {
-        console.log('Creating PDF instance...');
         const doc = new jsPDF();
 
         // Set font to support better text rendering
@@ -238,12 +201,12 @@ async function downloadResume() {
         
         // Header section with better formatting
         doc.setFontSize(24);
-        doc.setTextColor(9, 132, 227); // Blue color
+        doc.setTextColor(26, 26, 30);
         doc.text('ALEXEY PANFILOV', 20, 25);
         
         doc.setFontSize(16);
         doc.setTextColor(0, 0, 0);
-        doc.text(data.intro.title, 20, 35);
+        doc.text(data.resume.title, 20, 35);
         
         // Contact info in a more professional layout
         doc.setFontSize(10);
@@ -251,21 +214,21 @@ async function downloadResume() {
         doc.text(`Location: ${siteConfig.contact.location}`, 20, 45);
         doc.text(`Email: ${siteConfig.contact.email}`, 20, 50);
         doc.text('Website: dzarlax.dev', 20, 55);
-        doc.text('LinkedIn: linkedin.com/in/dzarlax', 20, 60);
+        doc.text('LinkedIn: ' + siteConfig.contact.linkedin.replace('https://', ''), 20, 60);
         doc.text('GitHub: github.com/dzarlax', 20, 65);
         
         // Add horizontal line after header
         doc.setLineWidth(0.5);
-        doc.setDrawColor(9, 132, 227);
+        doc.setDrawColor(26, 26, 30);
         doc.line(20, 70, 190, 70);
         
         // Professional Summary with better formatting
         doc.setFontSize(14);
-        doc.setTextColor(9, 132, 227);
+        doc.setTextColor(26, 26, 30);
         doc.text('PROFESSIONAL SUMMARY', 20, 80);
 
         doc.setTextColor(0, 0, 0);
-        const summaryEndY = renderHtmlText(doc, data.intro.description, 20, 88, 170, 10);
+        const summaryEndY = renderHtmlText(doc, data.resume.description, 20, 88, 170, 10);
 
         // Experience Section with better formatting
         let yPos = summaryEndY + 8;
@@ -277,7 +240,7 @@ async function downloadResume() {
         yPos += 8;
         
         doc.setFontSize(14);
-        doc.setTextColor(9, 132, 227);
+        doc.setTextColor(26, 26, 30);
         doc.text('PROFESSIONAL EXPERIENCE', 20, yPos);
         yPos += 8;
         
@@ -299,7 +262,7 @@ async function downloadResume() {
             // Company name and period
             doc.setFontSize(10);
             doc.setFont('helvetica', 'bold');
-            doc.setTextColor(9, 132, 227);
+            doc.setTextColor(26, 26, 30);
             doc.text(exp.company, 20, yPos + 6);
             
             doc.setFont('helvetica', 'normal');
@@ -332,7 +295,7 @@ async function downloadResume() {
         yPos += 8;
         
         doc.setFontSize(14);
-        doc.setTextColor(9, 132, 227);
+        doc.setTextColor(26, 26, 30);
         doc.text('CORE COMPETENCIES', 20, yPos);
         yPos += 8;
         
@@ -386,7 +349,7 @@ async function downloadResume() {
         yPos += 8;
         
         doc.setFontSize(14);
-        doc.setTextColor(9, 132, 227);
+        doc.setTextColor(26, 26, 30);
         doc.text('EDUCATION & CERTIFICATIONS', 20, yPos);
         yPos += 8;
         
@@ -401,7 +364,7 @@ async function downloadResume() {
         // Degrees with better formatting
         if (degrees.length > 0) {
             doc.setFont('helvetica', 'bold');
-            doc.setTextColor(9, 132, 227);
+            doc.setTextColor(26, 26, 30);
             doc.text('Education:', 20, yPos);
             yPos += 6;
             
@@ -420,7 +383,7 @@ async function downloadResume() {
         if (certifications.length > 0) {
             yPos += 3;
             doc.setFont('helvetica', 'bold');
-            doc.setTextColor(9, 132, 227);
+            doc.setTextColor(26, 26, 30);
             doc.text('Certifications:', 20, yPos);
             yPos += 6;
             
@@ -436,7 +399,7 @@ async function downloadResume() {
         if (courses.length > 0) {
             yPos += 3;
             doc.setFont('helvetica', 'bold');
-            doc.setTextColor(9, 132, 227);
+            doc.setTextColor(26, 26, 30);
             doc.text('Professional Development:', 20, yPos);
             yPos += 6;
             
@@ -448,15 +411,13 @@ async function downloadResume() {
             });
         }
         
-        // Save PDF with language-specific filename
-        const langSuffix = currentLang.toUpperCase();
-        const filename = `Alexey_Panfilov_Resume_${langSuffix}.pdf`;
-        doc.save(filename);
+        doc.save('Alexey_Panfilov_Resume_EN.pdf');
         
-        console.log('PDF saved successfully');
         
     } catch (error) {
         console.error('Error generating PDF:', error);
         alert('Error generating PDF: ' + error.message);
     }
 }
+
+document.getElementById('download-cv').addEventListener('click', downloadResume);

@@ -1,0 +1,19 @@
+{{/* Bundle names stay the same across translated slugs. A series shares art. */}}
+{{- $key := path.Base .Path -}}
+{{- with .GetTerms "series" }}{{ $key = (index . 0).Data.Term }}{{ end -}}
+{{- $data := index hugo.Data.writing $key -}}
+{{- $image := "" -}}
+{{- with $data.image -}}
+  {{- if hasPrefix . "/" -}}
+    {{- $image = . -}}
+  {{- else -}}
+    {{- with resources.Get (printf "images/writing/%s" .) }}{{ $image = .RelPermalink }}{{ end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .Params.cover -}}
+    {{- with $.Resources.GetMatch . }}{{ $image = .RelPermalink }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $summary := "" -}}
+{{- with $data.summary }}{{ $summary = index . site.Language.Lang }}{{ end -}}
+{{- return dict "image" $image "summary" $summary -}}

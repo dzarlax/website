@@ -1,6 +1,6 @@
 /* TEAM */
   Founder: Alexey Panfilov (Dzarlax)
-  Role: Senior Product Manager & Tech Enthusiast
+  Role: Product Leader & Builder, Staff Product Manager at Fivetran
   Contact: dzarlax@gmail.com
   Location: Belgrade, Serbia
   From: Moscow, Russia
@@ -11,7 +11,7 @@
     Twitter: https://twitter.com/dzarlax
 
 /* SITE */
-  Last update: 2025/02/04
+  Last update: 2026/12/20
   Language: English (primary), Russian, Serbian
   Stack: Vanilla JavaScript (no frameworks), HTML5, CSS3
   Technologies:
