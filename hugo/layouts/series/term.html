@@ -1,64 +1,48 @@
 {{ define "main" }}
-<article class="series-index reveal">
-
-  <header class="hero hero--editorial">
-    <p class="hero__eyebrow">{{ i18n "series_eyebrow" }}</p>
-    <h1 class="hero__title">{{ .Title }}</h1>
-    {{- with .Params.description }}<p class="hero__lede">{{ . }}</p>{{ end }}
-  </header>
-
-  {{- with .Content }}
-  <div class="prose series-index__intro">
-    {{ . }}
+{{- $ordered := sort (sort .Pages "Date" "asc") "Params.series_part" "asc" -}}
+{{- $items := slice -}}
+<div class="tools">
+  <a href="{{ (site.GetPage "/series").RelPermalink }}">← {{ i18n "series" }}</a>
+  <a href="{{ (site.GetPage "/articles").RelPermalink }}">{{ i18n "all_articles" }} →</a>
+</div>
+<article class="series-index">
+  {{- $data := dict }}
+  {{- if $ordered }}{{ $data = partial "writing/presentation.html" (index $ordered 0) }}{{ end }}
+  <div class="story-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{- if $ordered }}
+        {{- with or $data.summary .Description }}<p>{{ . }}</p>{{ end }}
+        {{ partial "writing/meta.html" (dict "page" (index .Pages.ByDate.Reverse 0) "count" (len $ordered)) }}
+      {{- else }}
+        <p>{{ i18n "series_empty" }}</p>
+      {{ end }}
+    </div>
+    {{ with $data.image }}<img class="print" src="{{ . }}" alt="" width="268" height="201">{{ end }}
   </div>
+  {{- with $ordered }}
+  <ol class="directory directory--parts" aria-label="{{ i18n "all_parts" }}">
+    {{- range $i, $part := . }}
+      {{- $items = $items | append (dict "@type" "ListItem" "position" (add $i 1) "url" .Permalink "name" .Title) }}
+      <li>
+        <a class="directory__link" href="{{ .RelPermalink }}">
+          <span class="directory__meta" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+          <span class="directory__title">{{ partial "writing/part-title.html" . }}</span>
+          <span class="directory__meta">{{ .ReadingTime }} {{ i18n "min_read" }}</span>
+        </a>
+      </li>
+    {{- end }}
+  </ol>
   {{- end }}
-
-  {{- $ordered := sort (sort .Pages "Date" "asc") "Params.series_part" "asc" -}}
-  {{- $total   := len $ordered -}}
-
-  {{- if eq $total 0 }}
-  <p class="series-index__empty" style="opacity: 0.6;">{{ i18n "series_empty" }}</p>
-  {{- else }}
-  <section class="series-index__parts">
-    <ol class="series-toc" aria-label="Parts in this series">
-      {{- range $i, $p := $ordered }}
-        {{- $n := add $i 1 -}}
-        <li class="series-toc__item">
-          <a class="series-toc__link" href="{{ $p.RelPermalink }}">
-            <span class="series-toc__num" aria-hidden="true">{{ printf "%02d" $n }}</span>
-            <span class="series-toc__title">{{ $p.Title }}</span>
-            <span class="series-toc__meta">
-              <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "Jan 2" }}</time>
-              {{- with $p.ReadingTime }} · {{ . }} min{{ end }}
-            </span>
-          </a>
-        </li>
-      {{- end }}
-    </ol>
-  </section>
-  {{- end }}
-
-  {{- if gt $total 0 }}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": {{ .Title | jsonify }},
-    "numberOfItems": {{ $total }},
-    "itemListOrder": "https://schema.org/ItemListOrderAscending",
-    "itemListElement": [
-      {{- range $i, $p := $ordered -}}
-      {{- if $i }},{{ end }}
-      {
-        "@type": "ListItem",
-        "position": {{ add $i 1 }},
-        "url": {{ $p.Permalink | jsonify }},
-        "name": {{ $p.Title | jsonify }}
-      }
-      {{- end }}
-    ]
-  }
-  </script>
+  {{- with .Content }}
+    <section class="series-index__intro bodycopy">
+      <h2>{{ i18n "about_series" }}</h2>
+      {{ . }}
+    </section>
   {{- end }}
 </article>
+{{- if $items }}
+  {{- $list := dict "@context" "https://schema.org" "@type" "ItemList" "name" .Title "numberOfItems" (len $items) "itemListOrder" "https://schema.org/ItemListOrderAscending" "itemListElement" $items }}
+  <script type="application/ld+json">{{ $list | jsonify | safeJS }}</script>
+{{- end }}
 {{ end }}

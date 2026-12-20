@@ -1,91 +1,68 @@
-// English translations
 const englishTranslations = {
-    menu: {
-        home: 'Home',
-        articles: 'Articles',
-        skills: 'Skills',
-        experience: 'Experience',
-        education: 'Education',
-        contact: 'Contact',
-        projects_nav: 'Projects'
+    home: {
+        skip: "Skip to main content",
+        menu: "Menu",
+        language: "Language",
+        theme: "Dark mode",
+        work: "Work",
+        projects: "Projects",
+        writing: "Writing",
+        contact: "Contact",
+        location: "Belgrade, Serbia",
+        first: "Alexey",
+        last: "Panfilov",
+        intro: "I’ve spent 15 years building products that turn complex technology into practical tools, from data platforms to AI assistants.",
+        approach: "I lead cross-functional teams and shape product strategy. I also write code to test ideas and build tools I use every day.",
+        current: "Currently Staff Product Manager at Fivetran.",
+        email: "Get in touch",
+        download: "Download CV",
+        pdf: "PDF in English",
+        selected: "Selected work",
+        history: "Full experience, skills and education",
+        personal: "Personal projects",
+        all: "All projects",
+        less: "Show fewer",
+        unavailable: "Projects are unavailable right now.",
+        archive: "All articles",
+        noArticles: "See the archive for more writing.",
+        mail: "Email"
     },
-    projects_title: 'Projects',
-    view_project: 'View Project',
-    news_title: 'Latest News',
-    view_all_news: 'View All News',
-    read_more: 'Read More',
-    ai_philosophy_title: 'AI Philosophy',
-    ai_philosophy_pragmatic_title: 'Pragmatic AI',
-    ai_philosophy_pragmatic_desc: 'Focus on fine-tuned small language models over generic LLMs. Cost-effective, privacy-preserving solutions for business-critical tasks.',
-    ai_philosophy_privacy_title: 'Data Privacy First',
-    ai_philosophy_privacy_desc: 'On-premise deployments. No data leaves your infrastructure. GDPR-compliant by design. Essential for enterprise adoption.',
-    ai_philosophy_augmented_title: 'AI-Augmented Development',
-    ai_philosophy_augmented_desc: 'Leveraging Cursor, Claude Code, and LLM agents to bridge ideation and implementation. 10x faster prototyping while maintaining quality.',
-    menu_home: 'Back to Home',
-    ai_workflow_title: 'AI-Native Workflow',
-    ai_workflow_subtitle: 'Bridging the Gap Between Ideation and Implementation',
-    ai_workflow_tools: 'Powered by Cursor, Claude Code, LLM Agents',
-    ai_workflow_speed: '10x Faster Prototyping',
-    philosophy_title: 'My AI Philosophy',
-    philosophy_intro: "As a Product Manager who codes, I've developed a unique AI-augmented workflow that allows me to move from idea to working prototype in hours, not days. This isn't about replacing developers—it's about breaking down the friction between product thinking and technical implementation.",
-    principle_1_title: 'Think in Systems',
-    principle_1_desc: 'AI helps me think through architecture, dependencies, and edge cases before writing a single line of code.',
-    principle_2_title: 'Ship Fast, Iterate',
-    principle_2_desc: 'Rapid prototyping means I can validate ideas with real users and code, not just slides and specs.',
-    principle_3_title: 'Deep Developer Empathy',
-    principle_3_desc: 'Building things myself gives me first-hand understanding of technical constraints and developer pain points.',
-    tools_title: 'My Toolkit',
-    cursor_desc: 'My primary development environment. AI pair programming that understands context, suggests entire functions, and helps me write production-ready code faster.',
-    cursor_f1: 'Context-aware code suggestions',
-    cursor_f2: 'Natural language to SQL queries',
-    cursor_f3: 'Multi-file refactoring with AI',
-    cursor_f4: 'Bug detection and fixing assistance',
-    claude_desc: 'AI CLI tool for code analysis, architecture discussions, and deep codebase understanding. Essential for rapid prototyping and code review.',
-    claude_f1: 'Analyze entire codebases in seconds',
-    claude_f2: 'Discuss architecture trade-offs',
-    claude_f3: 'Generate boilerplate code instantly',
-    claude_f4: 'Explain complex logic simply',
-    agents_title: 'Custom LLM Agents',
-    agents_desc: "Purpose-built AI agents for specific tasks: code review, test generation, documentation, and data analysis workflows.",
-    agents_f1: 'Automated code review agents',
-    agents_f2: 'Test generation from specs',
-    agents_f3: 'Documentation writers',
-    agents_f4: 'Data analytics assistants',
-    process_title: 'My Process',
-    step_1_title: 'Ideation & Requirements',
-    step_1_desc: 'Use LLMs to think through requirements, edge cases, and user stories. Get instant feedback on product decisions from an AI perspective.',
-    step_2_title: 'Architecture Design',
-    step_2_desc: 'Discuss system architecture with AI. Evaluate trade-offs between different approaches. Generate database schemas and API designs in minutes.',
-    step_3_title: 'Rapid Prototyping',
-    step_3_desc: 'Use Cursor to generate boilerplate, implement features, and handle edge cases. Ship a working MVP in hours, not weeks.',
-    step_4_title: 'Validation & Iteration',
-    step_4_desc: 'Get real feedback from users. Use AI to analyze usage patterns, identify improvements, and iterate rapidly.',
-    benefits_title: 'Why This Works',
-    benefit_1_title: '10x Faster',
-    benefit_1_desc: 'From idea to working prototype in hours instead of days or weeks.',
-    benefit_2_title: 'Higher Quality',
-    benefit_2_desc: 'AI catches edge cases I miss, suggests better patterns, and acts as a senior code reviewer.',
-    benefit_3_title: 'Better Products',
-    benefit_3_desc: 'Hands-on experience means I understand technical constraints before promising features.',
-    benefit_4_title: 'Developer Empathy',
-    benefit_4_desc: 'I feel the pain of technical debt, poor specs, and changing requirements firsthand.',
-    cta_title: 'Interested in Collaboration?',
-    cta_desc: "I'm always looking for opportunities to leverage AI-augmented development to build innovative products.",
-    cta_button: 'Get in Touch',
-    footer_text: `© ${new Date().getFullYear()} Alexey Panfilov. Built with AI-augmented development.`,
-    intro: {
-        title: 'Head of Product',
-        description: "<strong>AI-Native Product Executive</strong> — 15 years building products at the seam of engineering and customer reality. Currently leading <strong>Insight</strong> at Constructor — analytics for how engineering teams actually work (and where AI adoption helps or hurts).<br><br>" +
-            "Lived experience across data platforms (<strong>DataLens at Yandex Cloud</strong>), B2C marketplaces (<strong>Yandex.Market</strong> — including 7 days as a courier), and high-volume validation (<strong>Russian Post</strong>, 2M+ addresses/day). Strong opinions on when to use generic LLMs vs. fine-tuned small models for business-critical tasks.<br><br>" +
-            "On the personal side: <strong>Personal Memory</strong> (Go MCP server combining semantic memory, document RAG, and Todoist into one tool surface for all my agents — Qdrant + local embeddings), <strong>Health Dashboard</strong> (multi-tenant Apple Health server with my own SwiftUI iOS client, Gemini-powered daily briefings, and an <em>Energy Bank</em> — continuous battery model integrating physiological strain and recovery across days), and <strong>Evening News</strong> (RSS + Telegram + web news pipeline with Gemini summarization, online-learning categorization, and daily digests to Telegram + Telegraph) — all in production.<br><br>" +
-            "<strong>Languages:</strong> Native Russian, fluent English, conversational Serbian."
+    work: [
+        {
+            company: "Constructor",
+            role: "Senior Product Manager",
+            product: "Research Assistant",
+            contribution: "I took an AI assistant from interviews with scientists to a pilot. It adapts code from published papers to a researcher’s own data."
+        },
+        {
+            company: "Yandex Cloud",
+            role: "Technical Project Manager",
+            product: "DataLens",
+            contribution: "I coordinated engineering work for the open-source release and helped prepare a self-hosted edition of the BI platform."
+        },
+        {
+            company: "Yandex Market",
+            role: "Product Manager",
+            product: "Courier platform",
+            contribution: "I led a team of 10. We automated order assignment and gave operations teams live dashboards to track deliveries."
+        },
+        {
+            company: "Russian Post",
+            role: "Product Owner",
+            product: "International address validation",
+            contribution: "I built the team that automated address checks for international shipments. The error rate fell from 30% to 2%."
+        }
+    ],
+    resume: {
+        title: "Product Leader & Builder",
+        description: "Staff Product Manager at Fivetran with 15 years of experience building products across data platforms, AI and logistics. I lead cross-functional teams from customer research to launch and write code to test ideas. At Constructor I took Research Assistant to pilot. At Yandex Cloud I coordinated the engineering work for the open-source release of DataLens."
     },
     skills: {
         title: 'Core Competencies',
         items: [
             {
                 title: 'AI-Augmented Product Leadership',
-                description: 'AI-native workflows using Cursor, Claude Code, and LLM agents for rapid prototyping and deep developer empathy. Bridge gap between ideation and technical execution, enabling 10x faster MVP development while maintaining strategic oversight.'
+                description: "I use code and AI tools to build prototypes and test product ideas with engineers and users."
             },
             {
                 title: 'Portfolio & Strategy Management',
@@ -144,11 +121,18 @@ const englishTranslations = {
         title: 'Professional Experience',
         items: [
             {
-                title: 'Senior Product Manager',
-                company: 'Constructor.tech',
-                location: 'Belgrade',
-                period: '10/2024 - Present',
-                description: "<strong>Insight (current focus):</strong> Multi-tenant analytics platform for engineering organizations. Ingests data across the full enterprise stack — dev tools (GitHub/Bitbucket/GitLab, Jira/YouTrack, Allure), AI tooling (Cursor, Claude Code, GitHub Copilot, Claude Enterprise/Team/API, ChatGPT Team), sales/CRM (HubSpot, Salesforce), collaboration (Slack, M365, Zulip), and HR/org systems (BambooHR, Workday, LDAP) — and surfaces it as adoption, usage, cost, and productivity metrics per team and person. Medallion architecture (Bronze/Silver/Gold) with unified schemas across heterogeneous sources, tenant-aware on the foundation level, scorecards with Focus Modes and configurable dashboards on top.<br><br><strong>Earlier Constructor portfolio (2024–2025):</strong> Orchestrated strategy across Research (VS Code-based computational platform with Kubernetes hosting), Model Engine (corporate AI layer), and University Chatbots.<br><br><strong>AI Advocacy:</strong> Internal AI Advocate, training product managers on AI agent development and shipping production AI agents for specialized business tasks."
+                title: "Staff Product Manager",
+                company: "Fivetran",
+                location: "Belgrade",
+                period: "2026 - Present",
+                description: "I work on Fivetran’s monetization platform."
+            },
+            {
+                title: "Senior Product Manager",
+                company: "Constructor.tech",
+                location: "Belgrade",
+                period: "2024 - 2026",
+                description: "I took Research Assistant from interviews with scientists to a pilot that adapts published code to new datasets. I also led Insight, an analytics product that helps engineering teams understand their use of AI tools, costs and productivity. My earlier work included Research, Model Engine and university chatbots."
             },
             {
                 title: 'Technical Project Manager',
@@ -162,7 +146,7 @@ const englishTranslations = {
                 company: 'Yandex.Market',
                 location: 'Moscow',
                 period: '3/2021 - 8/2022',
-                description: "<strong>Product Strategy:</strong> Led product roadmap for hyper-growth courier platform. Contributed to development of automated courier assignment system implementing algorithmic routing.<br><br><strong>Field Research:</strong> Worked 7 days as a courier on the platform — direct ground-truth on driver workflow, app friction, and dispatch edge cases that desk-bound discovery would never surface.<br><br><strong>Analytics Infrastructure:</strong> Built comprehensive analytics infrastructure enabling data-driven operational decisions.<br><br><strong>Team Leadership:</strong> Led 10-person cross-functional team shipping client-facing features and operational improvements through hyper-growth."
+                description: "I led a team of 10. We automated order assignment and gave operations teams live dashboards to track deliveries. I tested the courier app in the field to identify problems with dispatch and delivery workflows."
             },
             {
                 title: 'Product Owner',
@@ -265,23 +249,7 @@ const englishTranslations = {
         ]
     },
     education_title: 'Education',
-    education_view_certificate: 'View Certificate',
-    contacts: {
-        contact: 'Contact',
-        email: 'Mail me',
-        linkedin: 'Check my LinkedIn',
-        github: 'My projects',
-        download_resume: 'Download Resume'
-    },
-    footer: {
-        copyright: `© ${new Date().getFullYear()} Alexey Panfilov`,
-        rights: 'All rights reserved',
-        home: 'Home',
-        projects: 'Projects',
-        news: 'News',
-        privacy: 'Privacy Policy',
-        terms: 'Terms of Use'
-    }
+    education_view_certificate: 'View Certificate'
 };
 
 export default englishTranslations;

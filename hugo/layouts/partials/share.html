@@ -14,18 +14,21 @@
      data-share-url="{{ $url }}"
      data-share-title="{{ $title }}"
      data-share-text="{{ $text }}"
-     aria-label="Share this article">
-  <span class="share__label">Share:</span>
+     aria-label="{{ i18n "share" }}">
+  <span class="share__label">{{ i18n "share" }}</span>
   <ul class="share__list">
-    <li><button type="button" class="share__btn" data-share="telegram" aria-label="Share on Telegram" title="Telegram"><i class="fa-brands fa-telegram" aria-hidden="true"></i></button></li>
-    <li><button type="button" class="share__btn" data-share="x"        aria-label="Share on X"        title="X (Twitter)"><i class="fa-brands fa-twitter" aria-hidden="true"></i></button></li>
-    <li><button type="button" class="share__btn" data-share="linkedin" aria-label="Share on LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></button></li>
-    <li><button type="button" class="share__btn" data-share="whatsapp" aria-label="Share on WhatsApp" title="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></button></li>
-    <li><button type="button" class="share__btn" data-share="reddit"   aria-label="Share on Reddit"   title="Reddit"><i class="fa-brands fa-reddit-alien" aria-hidden="true"></i></button></li>
-    <li><button type="button" class="share__btn" data-share="email"    aria-label="Share via email"   title="Email"><i class="fa-regular fa-envelope" aria-hidden="true"></i></button></li>
-    <li><button type="button" class="share__btn" data-share="copy"     aria-label="Copy link"         title="Copy link">
+    {{- range slice
+          (dict "id" "telegram" "name" "Telegram" "icon" "telegram")
+          (dict "id" "x" "name" "X" "icon" "twitter")
+          (dict "id" "linkedin" "name" "LinkedIn" "icon" "linkedin-in")
+          (dict "id" "whatsapp" "name" "WhatsApp" "icon" "whatsapp")
+          (dict "id" "reddit" "name" "Reddit" "icon" "reddit") }}
+      <li><button type="button" class="share__btn" data-share="{{ .id }}" aria-label="{{ i18n "share_on" . }}" title="{{ .name }}"><i class="fa-brands fa-{{ .icon }}" aria-hidden="true"></i></button></li>
+    {{- end }}
+    <li><button type="button" class="share__btn" data-share="email" aria-label="{{ i18n "share_email" }}" title="{{ i18n "mail" }}"><i class="fa-regular fa-envelope" aria-hidden="true"></i></button></li>
+    <li><button type="button" class="share__btn" data-share="copy" aria-label="{{ i18n "copy_link" }}" title="{{ i18n "copy_link" }}">
       <i class="fa-regular fa-copy" aria-hidden="true"></i>
-      <span class="share__copied" aria-live="polite" hidden>Copied!</span>
+      <span class="share__copied" aria-live="polite" hidden>{{ i18n "copied" }}</span>
     </button></li>
   </ul>
 </nav>

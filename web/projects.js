@@ -1,149 +1,96 @@
-// Utility function to escape HTML content and prevent XSS
-function escapeHtml(text) {
-    if (typeof text !== 'string') return text;
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+const featuredIds = ['health-dashboard', 'evening-news', 'mcp-gateway', 'personal-memory'];
+const features = document.getElementById('featured-projects');
+const remaining = document.getElementById('remaining-projects');
+const toggle = document.getElementById('all-projects');
+const status = document.getElementById('project-status');
+let projects;
+let labels;
+
+function setExpanded(open) {
+    remaining.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.firstElementChild.textContent = open ? labels.less : labels.all;
+    toggle.lastElementChild.classList.toggle('arrow--up', open);
 }
 
-async function fetchProjects() {
-    try {
-        const response = await fetch('./projects.json');
-        if (!response.ok) {
-            console.error(`Error fetching projects: ${response.status} ${response.statusText}`);
-            return null;
-        }
-        const projects = await response.json();
-        return projects;
-    } catch (error) {
-        console.error('Error fetching or parsing projects.json:', error);
-        return null;
+function revealProject() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target?.classList.contains('project')) return;
+    if (remaining.contains(target)) setExpanded(true);
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+}
+
+toggle.addEventListener('click', () => {
+    setExpanded(remaining.hidden);
+    if (!remaining.hidden) {
+        remaining.firstElementChild.focus({ preventScroll: true });
+        remaining.scrollIntoView({ block: 'nearest' });
     }
-}
+});
+window.addEventListener('hashchange', revealProject);
 
-function createProjectCard(project, index, total) {
-    const currentLang = localStorage.getItem('preferredLanguage') ?? 'en';
-    const card = document.createElement('div');
-    card.classList.add('project-card');
-    card.id = project.id; // Add ID for SEO and sitemap anchoring
-    card.setAttribute('role', 'article');
-    card.setAttribute('aria-setsize', total);
-    card.setAttribute('aria-posinset', index + 1);
-
-    // Safely escape HTML content to prevent XSS
-    const title = escapeHtml(project[`title_${currentLang}`] ?? project.title_en);
-    const description = escapeHtml(project[`description_${currentLang}`] ?? project.description_en);
-    const tags = project[`tags_${currentLang}`] ?? project.tags_en ?? [];
-    const link = escapeHtml(project.link);
-
-    // Create title element
-    const titleElement = document.createElement('h3');
-    titleElement.className = 'project-card__title';
-    titleElement.textContent = title;
-    card.appendChild(titleElement);
-
-    // Create description element
-    const descElement = document.createElement('p');
-    descElement.className = 'project-card__description';
-    descElement.textContent = description;
-    card.appendChild(descElement);
-
-    // Create tags container
-    const tagsContainer = document.createElement('div');
-    tagsContainer.className = 'project-card__tags';
-    tags.forEach(tag => {
-        const tagElement = document.createElement('span');
-        tagElement.className = 'project-tag';
-        tagElement.textContent = escapeHtml(tag);
-        tagsContainer.appendChild(tagElement);
-    });
-    card.appendChild(tagsContainer);
-
-    // Create link element
-    const linkElement = document.createElement('a');
-    linkElement.href = link;
-    linkElement.target = '_blank';
-    linkElement.rel = 'noopener noreferrer'; // Security improvement
-    linkElement.className = 'project-link';
-    
-    const iconElement = document.createElement('i');
-    iconElement.className = 'fas fa-external-link-alt';
-    linkElement.appendChild(iconElement);
-    
-    const spanElement = document.createElement('span');
-    spanElement.setAttribute('data-lang', 'view_project');
-    spanElement.textContent = 'View Project';
-    linkElement.appendChild(spanElement);
-    
-    card.appendChild(linkElement);
-
-    return card;
-}
-
-function createSkeletonCard() {
-    const card = document.createElement('div');
-    card.className = 'project-card skeleton';
-
-    card.innerHTML = `
-        <div class="skeleton-title"></div>
-        <div class="skeleton-text"></div>
-        <div class="skeleton-text"></div>
-        <div class="skeleton-tags"></div>
-        <div class="skeleton-link"></div>
-    `;
-
-    return card;
-}
-
-function showSkeletons(container, count = 3) {
-    container.innerHTML = '';
-    for (let i = 0; i < count; i++) {
-        const skeleton = createSkeletonCard();
-        container.appendChild(skeleton);
-    }
-}
-
-async function displayProjects() {
-    const container = document.querySelector('.projects__container');
-
-    if (!container) {
-        console.error('Projects container .projects__container not found.');
-        return;
+function projectRow(project, lang, featured) {
+    const row = document.createElement('article');
+    row.id = project.id;
+    row.tabIndex = -1;
+    row.className = 'project';
+    if (featured && project.image?.startsWith('assets/images/')) {
+        const image = document.createElement('img');
+        image.width = 1200;
+        image.height = 900;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.src = project.image;
+        row.append(image);
     }
 
-    // Show skeletons while loading
-    showSkeletons(container, 3);
-
-    const projectsData = await fetchProjects();
-
-    // Clear skeletons
-    container.innerHTML = '';
-
-    if (projectsData && projectsData.length > 0) {
-        projectsData.forEach((project, index) => {
-            const card = createProjectCard(project, index, projectsData.length);
-            card.style.setProperty('--i', index + 1); // For staggered animation
-            container.appendChild(card);
-        });
+    const heading = document.createElement('h3');
+    const title = project['title_' + lang] || project.title_en;
+    if (project.link?.startsWith('https://')) {
+        const link = document.createElement('a');
+        link.href = project.link;
+        link.textContent = title;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const arrow = document.createElement('i');
+        arrow.className = 'fa-solid fa-arrow-right arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        link.append(arrow);
+        heading.append(link);
     } else {
-        const currentLang = localStorage.getItem('preferredLanguage') ?? 'en';
-        let message = 'No projects to display at the moment.';
-        if (currentLang === 'ru') {
-            message = 'Проектов для отображения пока нет.';
-        } else if (currentLang === 'rs') {
-            message = 'Тренутно нема пројеката за приказ.';
-        }
-        container.innerHTML = `<p>${message}</p>`;
+        heading.textContent = title;
     }
 
-    // Ensure localized content is updated for any newly added elements
-    if (typeof updateLocalizedContent === 'function') {
-        updateLocalizedContent();
-    }
+    const caption = document.createElement('p');
+    caption.textContent = project['caption_' + lang] || project['description_' + lang] || project.description_en;
+    row.append(heading, caption);
+    return row;
 }
 
-// Initial display of projects on page load
-document.addEventListener('DOMContentLoaded', displayProjects);
-
-// Reload projects when language changes
-document.addEventListener('languageChanged', displayProjects);
+export async function displayProjects(lang, copy) {
+    const initial = !labels;
+    labels = copy;
+    try {
+        projects ??= fetch('./projects.json').then(response => {
+            if (!response.ok) throw new Error('Project list unavailable');
+            return response.json();
+        });
+        const list = await projects;
+        if (labels !== copy) return;
+        if (!Array.isArray(list) || !list.length) throw new Error('Empty project list');
+        const picks = featuredIds.map(id => list.find(project => project.id === id)).filter(Boolean);
+        const others = list.filter(project => !featuredIds.includes(project.id));
+        features.replaceChildren(...picks.map(project => projectRow(project, lang, true)));
+        remaining.replaceChildren(...others.map(project => projectRow(project, lang, false)));
+        toggle.hidden = !picks.length || !others.length;
+        setExpanded(!picks.length || !remaining.hidden);
+        status.hidden = true;
+        if (initial) revealProject();
+    } catch (error) {
+        projects = null;
+        status.hidden = false;
+        toggle.hidden = true;
+        console.warn(error);
+    }
+}

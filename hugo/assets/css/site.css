@@ -1,219 +1,128 @@
-/* ========================================
-   dzarlax.dev — site overlay on top of design-system
-   Base: cdn.jsdelivr.net/gh/dzarlax/design-system@<tag>/dist/dzarlax.css
-   Only blog-specific tweaks live here. Most styling now comes from DS.
-   ======================================== */
+/* Blog-only rules. The shared page frame is in web/site-shell.css. */
+body { display: flex; flex-direction: column; }
+main { flex: 1 0 auto; min-inline-size: 0; }
+body > footer, .masthead { flex-shrink: 0; }
+.reveal { opacity: 1; transform: none; visibility: visible; }
 
-/* ── Site-internal variable aliases ─────────────────────────────── */
-:root {
-    --bg-primary:          var(--bg);
-    --bg-secondary:        var(--surface);
-    --bg-tertiary:         var(--surface-2);
-    --text-primary:        var(--text);
-    --border-primary:      var(--border);
-    --accent-primary:      var(--accent);
-
-    --color-graphite:      #1A1A1E;
-    --color-ivory:         #FCFAF7;
-
-    /* 4px spacing scale — site-local for now. */
-    --s-1:  4px;  --s-2:  8px;  --s-3:  12px; --s-4:  16px;
-    --s-5:  20px; --s-6:  24px; --s-8:  32px; --s-10: 40px; --s-12: 48px;
-
-    --section-padding:     clamp(40px, 10vh, 120px);
-    --container-max-width: 1200px;
+:is(.series, .entry, #toc) summary { list-style: none; }
+:is(.series, .entry, #toc) summary::-webkit-details-marker { display: none; }
+.print { inline-size: 100%; block-size: auto; aspect-ratio: 4/3; }
+.archive, .filters, .tools, .meta, .end, .end div { display: flex; gap: var(--s-4); align-items: center; }
+.archive,.tools,.end { justify-content: space-between; }
+.archive { padding-block: var(--s-10) var(--s-8); align-items: end; flex-wrap: wrap; }
+.archive h1 { font-size: clamp(2.45rem,5.1vw,3.5rem); }
+.archive p { margin-block-start: var(--s-3); color: var(--text-secondary); }
+.filters { gap: var(--s-6); }
+.filters label { position: relative; }
+.filters select { font-size: var(--secondary); padding: var(--s-2) 1.35em var(--s-2) 0; appearance: none; field-sizing: content; }
+.filters label i { font-size: .72em; position: absolute; inset-inline-end: 0; inset-block-start: 38%; pointer-events: none; }
+.filters a { display: inline-flex; align-items: center; gap: .5em; font-size: var(--secondary); }
+.entry { border-block-start: var(--hairline); }
+.archive + .entry { border-block-start: var(--rule); }
+.row { display: grid; grid-template-columns: minmax(0,1fr) 11rem; align-items: center; gap: var(--s-12); padding-block: var(--s-6); }
+.row h2 { font-size: clamp(1.45rem,2.55vw,1.85rem); letter-spacing: -.04em; line-height: 1.13; margin-block: var(--s-2); text-wrap: balance; }
+.row p { font-size: var(--text-base); color: var(--text-secondary); max-inline-size: 72ch; }
+.row h2 i,.series i { font-size: .55em; margin-inline-start: .4em; vertical-align: middle; }
+.series i { font-size: .8em; }
+details[open] > summary i { transform: rotate(180deg); }
+.meta { color: var(--text-secondary); gap: .65em; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.meta time { font-size: inherit; }
+.chapters { margin-block-end: var(--s-5); }
+.chapters a { display: flex; align-items: baseline; gap: var(--s-4); padding-block: var(--s-3); border-block-start: var(--hairline); line-height: 1.35; font-size: var(--text-base); }
+.chapters small { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.chapters a[aria-current] { font-weight: 700; }
+.tools { padding-block: var(--s-6); font-size: var(--secondary); }
+.tools i { font-size: .83em; margin-inline-end: .4em; }
+.story-head,.reader { display: grid; grid-template-columns: minmax(0,1fr) 28%; gap: 6.5%; align-items: start; }
+.story-head { padding-block: var(--s-3) var(--s-8); align-items: center; border-block-end: var(--rule); }
+.story-head h1 { font-size: clamp(2rem,4.1vw,3.05rem); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
+.story-head .meta { margin-block-start: var(--s-5); font-size: var(--secondary); }
+.series { margin-block-start: var(--s-3); font-size: var(--secondary); }
+.series summary { text-decoration: underline; text-underline-offset: .25em; }
+.series .chapters { margin-block: var(--s-4) 0; }
+.reader { padding-block-start: var(--s-8); }
+.column { min-inline-size: 0; grid-area: 1 / 1; }
+.bodycopy { font: 400 1.125rem/1.66 var(--font-serif); letter-spacing: 0; }
+.bodycopy :is(p,ul,ol,pre,figure,blockquote,table,.highlight) { margin-block-end: 1.1em; }
+.bodycopy h2 { margin: 1.5em 0 .6em; font-size: 1.6em; line-height: 1.16; letter-spacing: -.04em; scroll-margin-block-start: 1em; }
+.bodycopy h3 { font-size: 1.27em; margin: 1.2em 0 .5em; }
+.bodycopy a, .end a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.bodycopy ul, .bodycopy ol { padding-inline-start: 1.4em; }
+.bodycopy li { margin-block-end: .4em; }
+.bodycopy table { max-inline-size: 100%; display: block; overflow: auto; font: 400 .92rem/1.48 var(--font); }
+.bodycopy :is(td,th) { min-inline-size: 7em; padding: .7em .9em .7em 0; border-block-end: var(--hairline); text-align: start; }
+.bodycopy blockquote { border-inline-start: 2px solid var(--text); padding-inline-start: var(--s-5); font-style: italic; }
+.bodycopy code { font: .84em var(--font-mono); }
+.bodycopy pre { overflow: auto; padding: var(--s-4) var(--s-5); font-size: .9rem; background: color-mix(in srgb,var(--text) 5%,var(--bg)); border: 0; border-radius: 0; border-inline-start: 2px solid var(--text-secondary); }
+.bodycopy pre code { font-size: inherit; }
+.bodycopy img { max-inline-size: 100%; block-size: auto; }
+.bodycopy figcaption,.footnotes { font: 400 var(--secondary)/1.55 var(--font); color: var(--text-secondary); }
+.bodycopy hr { border: none; border-block-start: var(--hairline); margin: var(--s-6) 0; }
+.reader aside { grid-column: 2; position: sticky; inset-block-start: var(--s-6); max-block-size: calc(100vh - var(--s-12)); overflow: auto; }
+#toc summary { font-size: .72rem; text-transform: uppercase; letter-spacing: .13em; font-weight: 650; margin: .4em 0 1.15em; }
+#toc summary i { display: none; }
+#toc a { display: block; color: var(--text-secondary); font-size: .9rem; line-height: 1.38; padding: .5em 0 .5em 1em; border-inline-start: var(--hairline); }
+#toc a[aria-current],#toc a:hover { border-color: var(--text); color: var(--text); }
+.end { margin-block: var(--s-8); font-size: var(--text-sm); }
+.end, .end div { flex-wrap: wrap; }
+.next { border-block-start: var(--hairline); padding-block-start: var(--s-5); }
+.next small { color: var(--text-secondary); }
+.next a { display: block; font: 700 1.5rem/1.25 var(--font-serif); letter-spacing: -.04em; margin-block-start: .25em; }
+:is(.row:hover h2,.tools a:hover,.tools button:hover,.next a:hover,.chapters a:hover) { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
+.entry:last-child .row { padding-block-end: 0; }
+@media(max-width:48rem) {
+    .row { grid-template-columns: minmax(0,1fr) 26%; gap: var(--s-5); }
+    .archive { padding-block: var(--s-6) var(--s-4); gap: var(--s-2); }
+    .reader { display: block; padding-block-start: 0; }
+    .reader aside { position: static; max-block-size: none; overflow: visible; border-block-end: var(--hairline); margin-block-end: var(--s-6); }
+    #toc summary { margin: 0; display: flex; align-items: center; justify-content: space-between; padding-block: var(--s-4); }
+    #toc summary i { display: block; }
+    #toc[open] { padding-block-end: var(--s-4); }
+    .story-head { gap: var(--s-5); }
+    .bodycopy { font-size: 1.0625rem; }
+    .column { margin-block-start: var(--s-5); }
+}
+@media(max-width:36rem) {
+    .archive p { font-size: var(--text-base); }
+    .row { gap: var(--s-3) var(--s-4); grid-template-columns: 1fr 28%; align-items: start; padding-block: var(--s-5); }
+    .row > div { display: contents; }
+    .row img { grid-area: 1 / 2 / 3; align-self: center; }
+    .row h2 { margin: 0; font-size: 1.32rem; text-wrap: pretty; }
+    .row p { grid-column: 1 / -1; font-size: .95rem; }
+    .row .meta { font-size: .8rem; gap: .35em; flex-wrap: wrap; }
+    .story-head { grid-template-columns: 1fr; padding: 0 0 var(--s-5); }
+    .story-head img { aspect-ratio: 2.1; object-fit: cover; max-block-size: 13rem; }
+    .story-head .meta { margin-block-start: var(--s-3); }
+    .tools { font-size: var(--text-sm); padding-block: var(--s-5); }
+    .bodycopy pre { font-size: .8rem; }
 }
 
-/* ── Sticky footer (site needs full-height layout for short blog pages) ── */
-html { background-color: var(--bg); }
-body {
-    min-block-size: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-main#main-content { flex: 1 0 auto; }
-body > footer    { flex-shrink: 0; }
-
-/* ── Skip-link (accessibility) ──────────────────────────────────── */
-.skip-nav {
-    position: absolute;
-    inset-block-start: -100px;
-    inset-inline-start: 0;
-    background: var(--text);
-    color: var(--bg);
-    padding: var(--s-3) var(--s-5);
-    z-index: 9999;
-    text-decoration: none;
-}
-.skip-nav:focus { inset-block-start: 0; }
-
-/* ── Cross-page language sync (no FOUC) ─────────────────────────── */
-.lng-ru, .lng-rs { display: none; }
-[data-lang="ru"] .lng-en { display: none; }
-[data-lang="ru"] .lng-ru { display: inline; }
-[data-lang="rs"] .lng-en { display: none; }
-[data-lang="rs"] .lng-rs { display: inline; }
-
-/* ── Article width — fluid with cap ─────────────────────────────── */
-.article {
-    max-inline-size: min(92vw, 1080px);
-    margin-inline: auto;
-}
-
-.hero--editorial .hero__lede {
-    max-inline-size: min(85vw, 760px);
-}
-
-/* ── Article footer (tags + related) ────────────────────────────── */
-/* The .share component (first child) provides the divider + breathing room
-   from the article body, so the footer itself adds no extra top border or
-   padding — otherwise we'd render two parallel hairlines. If a future
-   article omits the share block, restore the rules below. */
-.article__footer {
-    margin-block-start: var(--s-6);
-}
-
-.tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    padding: 0;
-    list-style: none;
-    margin: 0 0 var(--s-10);
-}
-
-.article__related { margin-block-start: var(--s-12); }
-
-/* ── TOC overrides (vertical, even on desktop) ──────────────────── */
-/* DS .prose-toc already does the styling; we only need to override the
-   lander's `nav ul { display: flex }` which would otherwise lay TOC
-   items horizontally. */
-.prose-toc nav#TableOfContents ul {
-    display: block;
-    list-style: disc;
-    padding-inline-start: var(--s-5);
-    margin: 0;
-    gap: 0;
-}
-.prose-toc nav#TableOfContents li {
-    display: list-item;
-    margin-block: var(--s-2);
-}
-.prose-toc nav#TableOfContents li a {
-    background: transparent;
-    padding: 0;
-    border-radius: 0;
-    display: inline;
-}
-
-/* On mobile, lander's `nav { position: fixed; visibility: hidden }`
-   for the hamburger drawer would hide the TOC too — reset it. */
-@media (max-width: 768px) {
-    .prose-toc nav#TableOfContents {
-        position: static;
-        inset: auto;
-        inline-size: auto;
-        block-size: auto;
-        background: transparent;
-        box-shadow: none;
-        padding: 0;
-        visibility: visible;
-        z-index: auto;
-        transition: none;
-    }
-}
-
-/* ── Nav: hover only on hover-capable devices ───────────────────── */
-@media (hover: none) {
-    nav ul li a:hover {
-        background: transparent;
-        color: var(--text);
-    }
-}
-
-/* Header controls (.theme-toggle, .lang-switcher, .lang-btn) now ship with
-   dzarlax/design-system ≥ v1.2.0. Mobile drawer behavior for .navbar--pill
-   and the .navbar-controls mobile tweak also live in DS now. What stays
-   here: the site-specific floating .hamburger styling on ≤ 768px. */
-
-@media (max-width: 768px) {
-    /* Hamburger floats top-left with its own pill background */
-    .hamburger {
-        position: fixed;
-        inset-block-start: 14px;
-        inset-inline-start: 14px;
-        z-index: 1001;
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-radius: 12px;
-        padding: 8px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-    }
-
-    [dark-mode] .hamburger {
-        background: rgba(22, 27, 34, 0.85);
-    }
-}
-
-/* ── Single-card centering ───────────────────────────────────────────────────
- * /articles/ and /tags/<slug>/ render via .card-grid--3 (repeat(3, 1fr)).
- * Until we have 3+ articles a lone card gets hugged to the left column.
- * Collapse to a centered flex layout when there's only one direct .card child.
- * Auto-disables itself once a second card appears. Drop this block once the
- * listing regularly carries 3+ cards.
- * ──────────────────────────────────────────────────────────────────────── */
-.card-grid--3:has(> .card:only-child) {
-    display: flex;
-    justify-content: center;
-}
-
-.card-grid--3:has(> .card:only-child) > .card {
-    max-inline-size: 380px;
-    flex: 0 1 380px;
-}
-
-/* Share component now lives in the design system (components/share.css).
-   Use .share / .share__btn / data-ds-share. */
-
-/* ── Series ─────────────────────────────────────────────────────────
-   Top-of-article callout, prev/next nav, and term-page parts list.
-   Flat selectors only — Hugo's minifier silently drops nested rules.
-   Spec: docs/superpowers/specs/2026-05-18-blog-series-design.md.
-   ──────────────────────────────────────────────────────────────── */
-.series-callout {
-    margin-block: var(--s-6);
-    padding: var(--s-5);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md, 8px);
-    background: var(--surface, var(--bg));
-}
-.series-callout__header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-3);
-    margin-block-end: var(--s-3);
-}
-.series-callout__title,
-.series-callout__counter {
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--text-muted, var(--text));
-}
-.series-callout__title a {
-    color: var(--text);
-    text-decoration: none;
-    border-bottom: 1px solid currentColor;
-}
-.series-callout__counter {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+.row:not(:has(img)), .story-head:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.reader:not(:has(aside)) { grid-template-columns: minmax(0, 42rem); }
+#toc ul { list-style: none; }
+#toc ul ul { padding-inline-start: var(--s-3); }
+#toc summary { cursor: pointer; }
+.filters, .meta { flex-wrap: wrap; }
+.filters label { min-inline-size: 0; }
+.filters select { max-inline-size: 100%; }
+.related h2 { font-size: var(--label); }
+.related a { display: block; }
+.pagination, .series-nav__grid { display: flex; justify-content: space-between; gap: var(--s-4); }
+.pagination { margin-block-start: var(--s-8); }
+.series-nav__grid > * { flex: 1; }
+.series-nav__title { font: 700 var(--label)/1.2 var(--font-serif); }
+.series-nav a:hover { text-decoration: underline; }
+.series-nav__link--next, .series-nav__link--index { text-align: end; }
+.series-nav__label { font-size: var(--text-sm); color: var(--text-secondary); }
+@media (max-width: 36rem) {
+    .series-nav__grid { flex-direction: column; }
+    .series-nav__placeholder { display: none; }
 }
 .series-callout__progress {
     display: block;
     inline-size: 100%;
-    block-size: 4px;
+    block-size: var(--s-1);
+    margin-block-start: var(--s-2);
     appearance: none;
     -webkit-appearance: none;
     border: 0;
@@ -233,119 +142,74 @@ body > footer    { flex-shrink: 0; }
     background: var(--text);
     border-radius: 999px;
 }
-.series-callout__list {
-    margin-block-start: var(--s-3);
-}
-.series-callout__list > summary {
-    cursor: pointer;
-    font-size: 0.875rem;
-    color: var(--text-muted, var(--text));
-}
-.series-callout__parts {
-    margin-block-start: var(--s-3);
-    padding-inline-start: 0;
-    list-style: none;
-}
-.series-callout__part {
-    display: flex;
-    gap: var(--s-3);
-    padding-block: var(--s-2);
-}
-.series-callout__part-num {
-    font-variant-numeric: tabular-nums;
-    color: var(--text-muted, var(--text));
-    min-inline-size: 2.5ch;
-    opacity: 0.6;
-}
-.series-callout__part--current .series-callout__part-title {
-    font-weight: 600;
-    color: var(--text);
-}
-
 .series-nav {
     margin-block: var(--s-8) var(--s-6);
 }
-.series-nav__placeholder { display: block; }
 .series-nav__link {
     display: flex;
     flex-direction: column;
     gap: var(--s-2);
 }
-.series-nav__link--next,
-.series-nav__link--index { text-align: end; }
-.series-nav__label {
-    font-size: 0.75rem;
-    color: var(--text-muted, var(--text));
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.7;
-}
-.series-nav__title {
-    font-size: 1.125rem;
-    color: var(--text);
-}
 
-.series-index__parts {
-    max-inline-size: min(92vw, 760px);
-    margin-inline: auto;
-    margin-block-start: var(--s-10);
+/* Topic and series directories, ordered parts and 404 recovery links. */
+.directory-head { padding-block-start: var(--s-3); padding-block-end: var(--s-6); }
+.directory-head > span, .directory__meta, .series-index .story-head p, .not-found p {
+    color: var(--text-secondary);
 }
-.series-toc {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border-block-start: 1px solid var(--border);
-}
-.series-toc__item {
-    border-block-end: 1px solid var(--border);
-}
-.series-toc__link {
+.directory-head > div { flex: 1 1 30rem; }
+.directory-head > span { font-size: var(--secondary); }
+.directory-head h1 { font-size: var(--display); }
+.directory { list-style: none; border-block-start: var(--rule); }
+.directory li + li { border-block-start: var(--hairline); }
+.directory__link {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: baseline;
-    gap: var(--s-4);
-    padding-block: var(--s-4);
-    text-decoration: none;
-    color: var(--text);
-    transition: color 0.15s ease;
+    column-gap: var(--s-6);
+    padding-block: var(--row-space);
 }
-.series-toc__link:hover .series-toc__title,
-.series-toc__link:focus-visible .series-toc__title {
+.directory__title {
+    font: 700 var(--headline)/1.2 var(--font-serif);
+    letter-spacing: -.035em;
+    text-wrap: pretty;
+}
+.directory__meta { font-size: var(--secondary); font-variant-numeric: tabular-nums; }
+.directory__link:is(:hover, :focus-visible) .directory__title {
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .16em;
 }
-.series-toc__num {
-    font-variant-numeric: tabular-nums;
-    font-size: 0.875rem;
-    color: var(--text);
-    opacity: 0.4;
-    font-weight: 500;
-    min-inline-size: 2.5ch;
+.directory--parts { border-block-start: 0; }
+.directory--parts .directory__link { grid-template-columns: 2ch minmax(0, 1fr) auto; }
+.directory--parts .directory__title { font-size: var(--label); }
+.series-index .story-head p { margin-block-start: var(--s-4); max-inline-size: 56ch; }
+.series-index__intro { border-block-start: var(--rule); margin-block-start: var(--s-4); }
+.series-index__intro > * { max-inline-size: 42rem; }
+.archive-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-6);
+    border-block-start: var(--hairline);
+    padding-block-start: var(--s-4);
 }
-.series-toc__title {
-    font-size: 1.0625rem;
-    line-height: 1.4;
-}
-.series-toc__meta {
-    font-size: 0.8125rem;
-    color: var(--text);
-    opacity: 0.55;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-@media (max-width: 540px) {
-    .series-toc__link {
-        grid-template-columns: auto 1fr;
-        row-gap: var(--s-1);
-    }
-    .series-toc__meta {
-        grid-column: 2;
-    }
+.not-found { max-inline-size: 42rem; margin-block: var(--s-12); }
+.not-found__code { font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.not-found h1 { margin-block: var(--s-3); font-size: var(--display); }
+.not-found .directory { margin-block-start: var(--s-8); }
+.not-found .directory__link { grid-template-columns: minmax(0, 1fr) auto; }
+.not-found .directory__title { font-size: var(--label); }
+@media (max-width: 36rem) {
+    .directory__link { column-gap: var(--s-3); row-gap: var(--s-1); }
+    .directory__title { font-size: var(--label); }
+    .directory__meta, .directory-head > span { font-size: var(--text-sm); }
+    .directory--parts .directory__link { grid-template-columns: 2ch minmax(0, 1fr); }
+    .directory--parts .directory__meta:last-child { grid-column: 2; }
+    .not-found { margin-block: var(--s-8); }
 }
 
 /* ── Footnote popover ───────────────────────────────────────────────
    Click on a `[^N]` reference → shows the footnote body in a popover
-   positioned near the trigger. JS in web/footnotes.js. The canonical
+   positioned near the trigger. JS in hugo/assets/js/footnotes.js. The canonical
    `.footnotes` block at the bottom of the article is the no-JS fallback.
    ──────────────────────────────────────────────────────────────── */
 .fn-popover {
@@ -361,7 +225,7 @@ body > footer    { flex-shrink: 0; }
     font-size: 0.9375rem;
     line-height: 1.5;
 }
-[data-theme="dark"] .fn-popover {
+[dark-mode] .fn-popover {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 .fn-popover[hidden] { display: none; }
@@ -403,43 +267,12 @@ details.code-fold > .highlight {
 }
 
 
-/* ── Article images: proportional, never overflow column ───────────────
- * render-image.html emits intrinsic width/height from page-bundle resources
- * (good for CLS), but a 2640×590 screenshot would otherwise render at
- * literal 2640px wide. Cap inline-size at the column and recover aspect
- * ratio by overriding the height attribute back to auto.
- * ──────────────────────────────────────────────────────────────────── */
-.prose img,
-.prose figure img {
-    max-inline-size: 100%;
-    block-size: auto;
-    display: block;
-    margin-inline: auto;
-    border-radius: 6px;
-}
-
-.prose figure {
-    margin-block: var(--s-8);
-    margin-inline: auto;
-    max-inline-size: 100%;
-}
-
-.prose figcaption {
-    text-align: center;
-    font-size: 0.9em;
-    color: var(--muted, var(--text));
-    opacity: 0.75;
-    margin-block-start: var(--s-3);
-    font-style: italic;
-    line-height: 1.4;
-}
-
 /* The article markdown uses `![alt](file.png)\n\n*caption*` pattern (plain
  * italic paragraph after the image), not Markdown title-syntax that would
  * trigger <figcaption>. Style that follow-up italic paragraph the same way
  * a real figcaption would look, so both patterns read consistently. */
-.prose img + p > em:only-child,
-.prose p:has(> img) + p > em:only-child {
+.bodycopy img + p > em:only-child,
+.bodycopy p:has(> img) + p > em:only-child {
     display: block;
     text-align: center;
     font-size: 0.9em;

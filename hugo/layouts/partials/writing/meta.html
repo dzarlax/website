@@ -1,0 +1,15 @@
+{{- $date := .page.Date -}}
+{{- $month := index (split (i18n "months") " ") (sub (int $date.Month) 1) -}}
+<div class="meta">
+  <time datetime="{{ $date.Format "2006-01-02" }}">
+    {{- if eq site.Language.Lang "ru" -}}
+      {{ $date.Day }} {{ $month }} {{ $date.Year }}
+    {{- else if eq site.Language.Lang "rs" -}}
+      {{ $date.Day }}. {{ $month }} {{ $date.Year }}.
+    {{- else -}}
+      {{ $date.Format "January 2, 2006" }}
+    {{- end -}}
+  </time>
+  <span aria-hidden="true">·</span>
+  {{ if .count }}{{ i18n "series_card_meta" (dict "count" .count) }}{{ else }}{{ .page.ReadingTime }} {{ i18n "min_read" }}{{ end }}
+</div>

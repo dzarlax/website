@@ -1,19 +1,29 @@
-{{- /*
-  404 page for the Hugo blog.
-  GitHub Pages serves /404.html for any unknown path under the deployed tree
-  (it sets the HTTP status to 404 automatically). The lander's static index
-  still owns /, so this template only fires for blog-shaped misses
-  (/articles/foo, /tags/bar, mistyped slugs, etc.).
-*/ -}}
 {{ define "main" }}
-<section class="reveal" style="max-width: 720px; margin: 96px auto; padding: 0 var(--s-6); text-align: center;">
-  <p style="font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6;">{{ i18n "notfound_eyebrow" }}</p>
-  <h1 style="margin-block: var(--s-4) var(--s-6);">{{ i18n "notfound" }}</h1>
-  <p style="font-size: clamp(1rem, 1.5vw, 1.15rem); opacity: 0.8;">{{ i18n "notfound_body" }}</p>
-  <p style="margin-block-start: var(--s-8); display: flex; gap: var(--s-4); justify-content: center; flex-wrap: wrap;">
-    <a class="btn btn--ghost" href="/">{{ i18n "notfound_home" }}</a>
-    <a class="btn btn--ghost" href="{{ "/articles/" | relURL }}">{{ i18n "notfound_browse_articles" }}</a>
-    <a class="btn btn--ghost" href="{{ "/tags/" | relURL }}">{{ i18n "notfound_browse_tags" }}</a>
-  </p>
-</section>
+  {{ partial "not-found.html" . }}
+{{ end }}
+
+{{ define "scripts" }}
+  {{/* GitHub Pages serves the root 404 for missing URLs in every language.
+       Keep the original address and status. Select the localized markup
+       before the deferred navigation and theme handlers run. */}}
+  {{ if eq site.Language.Lang "en" }}
+    {{ range .Translations }}
+      <template id="error-{{ .Language.Lang }}">{{ .Render "recovery" }}</template>
+    {{ end }}
+    <script>
+      (function () {
+        const prefix = location.pathname.split('/')[1];
+        let lang = prefix;
+        if (prefix !== 'ru' && prefix !== 'rs') {
+          try { lang = localStorage.getItem('preferredLanguage'); } catch {}
+        }
+        if (lang !== 'ru' && lang !== 'rs') return;
+        const template = document.getElementById('error-' + lang);
+        if (!template) return;
+        document.documentElement.lang = lang === 'rs' ? 'sr' : lang;
+        document.body.replaceChildren(template.content);
+        document.title = '404 — ' + document.querySelector('h1').textContent + ' — ' + {{ site.Title }};
+      })();
+    </script>
+  {{ end }}
 {{ end }}

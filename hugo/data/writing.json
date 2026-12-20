@@ -1,0 +1,34 @@
+{
+  "translation-pipeline-qa-harness": {
+    "image": "proof.webp",
+    "summary": {
+      "en": "I wanted to publish in three languages. Keeping the Markdown intact and knowing which drafts I could trust turned out to be the hard part.",
+      "ru": "Я хотел публиковать статьи на трёх языках. Сложнее всего оказалось сохранить разметку и понять, каким переводам можно доверять.",
+      "rs": "Želeo sam da objavljujem tekstove na tri jezika. Najteže je bilo sačuvati Markdown i znati kojim prevodima mogu da verujem."
+    }
+  },
+  "health-dashboard": {
+    "image": "/assets/images/health-dashboard.webp",
+    "summary": {
+      "en": "How I built a dashboard from Apple Health data, and learned when to leave a score blank.",
+      "ru": "Как я собирал дашборд на данных Apple Health и учился понимать, когда лучше вообще не показывать оценку.",
+      "rs": "Kako sam napravio kontrolnu tablu za Apple Health i naučio kada je bolje izostaviti ocenu."
+    }
+  },
+  "from-karakeep-to-readeck": {
+    "image": "bookmark.webp",
+    "summary": {
+      "en": "A memory shortage on my server led me to Readeck, a Telegram bot and a small MCP server written in Go.",
+      "ru": "Из-за нехватки памяти на сервере я перешёл на Readeck, написал Telegram-бота и небольшой MCP-сервер на Go.",
+      "rs": "Zbog manjka memorije na serveru prešao sam na Readeck i napisao Telegram bot i mali MCP server u jeziku Go."
+    }
+  },
+  "sleeping-terminal-1000-dollars": {
+    "image": "terminal.webp",
+    "summary": {
+      "en": "I closed my laptop. A Claude Code session kept running. Here’s what I found in the logs the next morning.",
+      "ru": "Я закрыл ноутбук, а сессия Claude Code продолжила работать. Утром пришлось разбираться по логам, куда ушли деньги.",
+      "rs": "Zatvorio sam laptop, ali je sesija Claude Code nastavila da radi. Evo šta sam sledećeg jutra pronašao u zapisima."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<section class="not-found">
+  <p class="not-found__code">404</p>
+  <h1>{{ i18n "notfound" }}</h1>
+  <p>{{ i18n "notfound_body" }}</p>
+  <ul class="directory" role="list">
+    {{ $home := printf "/?lang=%s" site.Language.Lang }}
+    {{ $links := slice
+      (dict "url" $home "label" "menu_home")
+      (dict "url" (site.GetPage "/articles").RelPermalink "label" "all_articles")
+      (dict "url" (site.GetPage "/tags").RelPermalink "label" "topics")
+      (dict "url" (site.GetPage "/series").RelPermalink "label" "series")
+    }}
+    {{ range $links }}
+      <li>
+        <a class="directory__link" href="{{ .url }}">
+          <span class="directory__title">{{ i18n .label }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    {{ end }}
+  </ul>
+</section>

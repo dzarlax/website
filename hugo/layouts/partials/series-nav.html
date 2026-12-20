@@ -4,10 +4,10 @@
 {{- $prev  := .prev -}}
 {{- $next  := .next -}}
 
-<nav class="series-nav" aria-label="Series navigation">
-  <div class="card-grid card-grid--2 series-nav__grid">
+<nav class="series-nav" aria-label="{{ i18n "series_navigation" }}">
+  <div class="series-nav__grid">
     {{- if $prev }}
-      <a class="card card--editorial card--link series-nav__link series-nav__link--prev"
+      <a class="series-nav__link series-nav__link--prev"
          href="{{ $prev.RelPermalink }}" rel="prev">
         <span class="series-nav__label">{{ i18n "prev_part" }}</span>
         <span class="series-nav__title">{{ $prev.Title }}</span>
@@ -17,13 +17,13 @@
     {{- end }}
 
     {{- if $next }}
-      <a class="card card--editorial card--link series-nav__link series-nav__link--next"
+      <a class="series-nav__link series-nav__link--next"
          href="{{ $next.RelPermalink }}" rel="next">
         <span class="series-nav__label">{{ i18n "next_part" }}</span>
         <span class="series-nav__title">{{ $next.Title }}</span>
       </a>
     {{- else }}
-      <a class="card card--editorial card--link series-nav__link series-nav__link--index"
+      <a class="series-nav__link series-nav__link--index"
          href="{{ $term.RelPermalink }}">
         <span class="series-nav__label">{{ i18n "series_index_link" }}</span>
         <span class="series-nav__title">{{ i18n "series_index_total" (dict "total" $total) }}</span>

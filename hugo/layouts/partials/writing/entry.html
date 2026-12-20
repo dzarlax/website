@@ -1,0 +1,10 @@
+{{- $data := partial "writing/presentation.html" .page -}}
+{{- $title := .page.Title -}}
+{{- $summary := .page.Description -}}
+{{- with .term }}{{ $title = .Title }}{{ $summary = .Description }}{{ end -}}
+<div>
+  {{ partial "writing/meta.html" . }}
+  <h2>{{ $title }}{{ if and .term (not .linked) }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>{{ end }}</h2>
+  {{ with or $data.summary $summary }}<p>{{ . }}</p>{{ end }}
+</div>
+{{ with $data.image }}<img class="print" src="{{ . }}" alt="" width="176" height="132" decoding="async">{{ end }}

@@ -1,8 +1,5 @@
-// Get translations from window object (populated by localization-core.js)
-const getTranslations = () => window.translations || {};
-
 // Helper function to render education with given data
-function renderEducation(data, lang) {
+export function renderEducation(data) {
     const educationList = document.querySelector('.education__list');
 
     if (!educationList) {
@@ -12,8 +9,6 @@ function renderEducation(data, lang) {
     if (!data.education) {
         return; // No education data available
     }
-
-    educationList.innerHTML = '';
 
     educationList.innerHTML = '';
 
@@ -61,22 +56,3 @@ function renderEducation(data, lang) {
         educationList.appendChild(div);
     });
 }
-
-// Main function to setup education based on current language
-function setupEducation() {
-    const currentLang = localStorage.getItem('preferredLanguage') || 'en';
-    const translations = getTranslations();
-    const data = translations[currentLang];
-    if (!data) return;
-
-    renderEducation(data);
-}
-
-// Listen for language changes
-document.addEventListener('languageChanged', setupEducation);
-
-// Initial render on page load
-document.addEventListener('DOMContentLoaded', setupEducation);
-
-// Export for testing
-export { renderEducation, setupEducation };
